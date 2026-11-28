@@ -242,7 +242,7 @@ def build_liturgical() -> None:
     sh("uv", "run", "davisgroup.uk/liturgical_calendar/generate_ical.py")
 
 
-def lint_csv() -> None:
+def lint_liturgical() -> None:
     """makes sure the liturgical_calendar/liturgy.csv file is valid CSV"""
     log.info("task: lint_csv")
     csv_file = ROOT / "davisgroup.uk" / "liturgical_calendar" / "liturgy.csv"
@@ -250,15 +250,23 @@ def lint_csv() -> None:
         with open(csv_file, newline="", encoding="utf-8") as f:
             reader = csv.reader(f, strict=True)
             expected_cols = None
+            prev_date = ""
             for row_num, row in enumerate(reader, 1):
+                # check all rows have the same number of columns
                 if expected_cols is None:
                     expected_cols = len(row)
                 elif len(row) != expected_cols:
-                    log.error(f"✗ {csv_file} is invalid CSV: row {row_num} has {len(row)} columns, expected {expected_cols}")
+                    log.error(f"✗ {csv_file} is invalid: row {row_num} has {len(row)} columns, expected {expected_cols}")
                     sys.exit(1)
-        log.info(f"✓ {csv_file} is valid CSV")
+                # check dates are in increasing order
+                if row[0] != "Date":
+                    if prev_date > row[0]:
+                        log.error(f"these dates are out of order: {prev_date}, {row[0]}")
+                        sys.exit(1)
+                    prev_date = row[0]
+        log.info(f"✓ {csv_file} is valid")
     except csv.Error as e:
-        log.error(f"✗ {csv_file} is invalid CSV: {e}", file=sys.stderr)
+        log.error(f"✗ {csv_file} CSV error: {e}", file=sys.stderr)
         sys.exit(1)
 
 
@@ -306,7 +314,7 @@ def lint() -> None:
     sh("bun", "run", "oxlint")
     sh("bun", "run", "oxfmt", "--check")
     lint_ansible()
-    lint_csv()
+    lint_liturgical()
     lint_secrets()
 
 
@@ -322,7 +330,7 @@ tasks = {
     "fmt": fmt,
     "hydrate_secrets": hydrate_secrets,
     "lint_ansible": lint_ansible,
-    "lint_csv": lint_csv,
+    "lint_liturgical": lint_liturgical,
     "lint_secrets": lint_secrets,
     "lint": lint,
 }
