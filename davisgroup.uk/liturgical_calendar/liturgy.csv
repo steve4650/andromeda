@@ -46,6 +46,10 @@ Date,Description,Solemnity,Holyday of Obligation,Feast
 2026-12-25,The Nativity of the Lord (Christmas),true,true,
 2026-12-26,"Saint Stephen, The First Martyr",,,true
 2026-12-27,"The Holy Family of Jesus, Mary and Joseph",,,true
+2026-12-28,"The Holy Innocents, Martyrs",,,true
+2026-12-29,"Fifth Day within the Octave of the Nativity of the Lord",,,
+2026-12-30,"Sixth Day within the Octave of the Nativity of the Lord",,,
+2026-12-31,"Seventh Day within the Octave of the Nativity of the Lord",,,
 2027-01-01,"Solemnity of Mary, The Holy Mother of God",true,true,
 2027-01-03,The Epiphany of the Lord,true,,
 2027-01-10,The Baptism of the Lord,,,true
@@ -127,7 +131,7 @@ Date,Description,Solemnity,Holyday of Obligation,Feast
 2027-12-12,Third Sunday of Advent,,,
 2027-12-19,Fourth Sunday of Advent,,,
 2027-12-25,The Nativity of the Lord (Christmas),true,true,
-2026-12-26,"The Holy Family of Jesus, Mary and Joseph",,,true
+2027-12-26,"The Holy Family of Jesus, Mary and Joseph",,,true
 2027-12-27,"Saint John, Apostle and Evangelist",,,true
 2027-12-28,"The Holy Innocents, Martyrs",,,true
 2028-01-01,"Solemnity of Mary, the Holy Mother of God",true,false,false
