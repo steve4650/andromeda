@@ -10,7 +10,9 @@ export QT_QPA_PLATFORM=wayland
 export SDL_VIDEODRIVER=wayland
 export _JAVA_AWT_WM_NONREPARENTING=1
 
-/usr/libexec/pipewire-launcher &
+# I don't think this should be necessary in theory but the `rc-update -U add pipewire-pulse`
+# command doesn't want to work
+rc-service -U pipewire-pulse start
 
 # Launch Sway with a D-Bus server
 exec dbus-run-session sway "$@" 
