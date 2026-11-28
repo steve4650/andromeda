@@ -12,7 +12,7 @@
       textarea {
         background-color: #1c1917;
         color: white;
-        font: 1rem monospace;
+        font: 2rem monospace;
         width: 100%;
         height: 100%;
       }
@@ -22,11 +22,70 @@
   <body>
     <textarea id="a"></textarea>
   </body>
+
   <script>
     const a = document.getElementById("a");
-    a.value = atob(decodeURIComponent(window.location.hash.replace(/^#/, "")));
-    a.oninput = (e) => {
-      window.location.hash = encodeURIComponent(btoa(e.target.value));
-    };
+
+    function bytesToBase64(bytes) {
+      let binary = "";
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      }
+      return btoa(binary);
+    }
+
+    function base64ToBytes(base64) {
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    async function gzip(text) {
+      const input = new Blob([new TextEncoder().encode(text)])
+        .stream()
+        .pipeThrough(new CompressionStream("gzip"));
+
+      return new Uint8Array(await new Response(input).arrayBuffer());
+    }
+
+    async function gunzip(bytes) {
+      const input = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+
+      return new Response(input).text();
+    }
+
+    async function loadFromHash() {
+      const encoded = window.location.hash.slice(1);
+      if (!encoded) return;
+
+      try {
+        const base64 = decodeURIComponent(encoded);
+        a.value = await gunzip(base64ToBytes(base64));
+      } catch {
+        a.value = "Could not read this link. It may be invalid or not gzip-compressed.";
+      }
+    }
+
+    let editVersion = 0;
+
+    a.addEventListener("input", async () => {
+      const version = ++editVersion;
+      const text = a.value;
+
+      try {
+        const compressed = await gzip(text);
+        if (version !== editVersion) return; // Ignore stale compression results.
+
+        const hash = encodeURIComponent(bytesToBase64(compressed));
+        history.replaceState(null, "", `#${hash}`);
+      } catch (error) {
+        console.error("Gzip compression failed:", error);
+      }
+    });
+
+    loadFromHash();
   </script>
 </html>
