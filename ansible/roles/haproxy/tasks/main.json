@@ -16,7 +16,7 @@
         "when": "ansible_facts['hostname'] in groups['ischia_group']"
       },
       {
-        "name": "Enable caddy service",
+        "name": "Enable haproxy service",
         "ansible.builtin.service": {
           "name": "haproxy",
           "state": "restarted",
