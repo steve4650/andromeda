@@ -31,7 +31,8 @@
             "pipewire",
             "wireplumber",
             "doas",
-            "uv"
+            "uv",
+            "haproxy"
           ],
           "state": "present"
         },

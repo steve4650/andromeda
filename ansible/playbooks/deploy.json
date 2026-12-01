@@ -12,7 +12,8 @@
       { "name": "sshd" },
       { "name": "chrony" },
       { "name": "andromeda" },
-      { "name": "caddy" }
+      { "name": "caddy" },
+      { "name": "haproxy" }
     ]
   },
   {
