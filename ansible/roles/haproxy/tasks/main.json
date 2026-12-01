@@ -1,0 +1,30 @@
+[
+  {
+    "tags": "haproxy",
+    "block": [
+      {
+        "name": "install ischia haproxy.cfg",
+        "ansible.builtin.copy": {
+          "src": "haproxy.cfg",
+          "dest": "/etc/haproxy/haproxy.cfg",
+          "owner": "root",
+          "group": "root",
+          "backup": true
+        },
+        "register": "haproxy_cfg",
+        "become": "yes",
+        "when": "ansible_facts['hostname'] in groups['ischia_group']"
+      },
+      {
+        "name": "Enable caddy service",
+        "ansible.builtin.service": {
+          "name": "haproxy",
+          "state": "restarted",
+          "enabled": true
+        },
+        "when": "haproxy_cfg.changed",
+        "become": "yes"
+      }
+    ]
+  }
+]
