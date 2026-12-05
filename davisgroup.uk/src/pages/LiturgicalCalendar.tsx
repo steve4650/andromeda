@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import * as ical from "ical";
 import type { CalendarComponent } from "ical";
 import "../styles/LiturgicalCalendar.css";
+import { isAdventSeason } from "../utils/advent";
 
 interface DisplayEvent {
   uid: string;
@@ -15,6 +16,7 @@ export default function LiturgicalCalendar() {
   const [events, setEvents] = useState<DisplayEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [adventSeason, setAdventSeason] = useState(() => isAdventSeason());
 
   const [{ start: rangeStart, end: rangeEnd }] = useState(() => {
     const start = new Date();
@@ -99,6 +101,25 @@ export default function LiturgicalCalendar() {
 
     loadCalendar();
   }, []);
+
+  useEffect(() => {
+    const updateAdventSeason = () => {
+      setAdventSeason(isAdventSeason());
+    };
+
+    updateAdventSeason();
+    const intervalId = window.setInterval(updateAdventSeason, 30_000);
+    return () => {
+      window.clearInterval(intervalId);
+    };
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("liturgical-advent", adventSeason);
+    return () => {
+      document.documentElement.classList.remove("liturgical-advent");
+    };
+  }, [adventSeason]);
 
   const formatDate = (date: Date) => {
     return date.toLocaleDateString(undefined, {

@@ -1,3 +1,23 @@
+:root.liturgical-advent {
+  --bg-color: #e9d5ff;
+  --root-bg: var(--bg-color);
+  --code-bg: #f3e8ff;
+  --button-bg: #f3e8ff;
+  --button-hover-bg: #d8b4fe;
+  --button-border: #c084fc;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root.liturgical-advent {
+    --bg-color: #3b0764;
+    --root-bg: var(--bg-color);
+    --code-bg: #581c87;
+    --button-bg: #581c87;
+    --button-hover-bg: #6b21a8;
+    --button-border: #7e22ce;
+  }
+}
+
 .liturgical-cal-root {
   max-width: 800px;
   margin: 3% auto;
