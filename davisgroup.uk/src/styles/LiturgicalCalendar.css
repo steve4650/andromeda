@@ -1,25 +1,25 @@
 :root.liturgical-advent {
   --bg-color: #3b0764;
   --root-bg: var(--bg-color);
-  --text-color: #c4c4c8;
-  --heading-color: #c4c4c8;
-  --link-color: #c4c4c8;
+  --text-color: #ccccd0;
+  --heading-color: #ccccd0;
+  --link-color: #ccccd0;
   --link-hover: #a1a1aa;
   --border-color: #6b21a8;
   --code-bg: #581c87;
   --button-bg: #581c87;
   --button-hover-bg: #6b21a8;
   --button-border: #7e22ce;
-  --button-text: #c4c4c8;
+  --button-text: #ccccd0;
 }
 
 @media (prefers-color-scheme: dark) {
   .liturgical-cal-root {
-    --text-color: #c4c4c8;
-    --heading-color: #c4c4c8;
-    --link-color: #c4c4c8;
+    --text-color: #ccccd0;
+    --heading-color: #ccccd0;
+    --link-color: #ccccd0;
     --link-hover: #a1a1aa;
-    --button-text: #c4c4c8;
+    --button-text: #ccccd0;
     color: var(--text-color);
   }
 }
