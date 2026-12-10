@@ -3,7 +3,13 @@ import { Link } from "react-router-dom";
 import * as ical from "ical";
 import type { CalendarComponent } from "ical";
 import "../styles/LiturgicalCalendar.css";
-import { isAdventSeason } from "../utils/advent";
+import { getLiturgicalTheme, type LiturgicalTheme } from "../utils/advent";
+
+const THEME_CLASSES: Record<LiturgicalTheme, string> = {
+  purple: "liturgical-advent",
+  pink: "liturgical-pink",
+  gold: "liturgical-gold",
+};
 
 interface DisplayEvent {
   uid: string;
@@ -16,7 +22,9 @@ export default function LiturgicalCalendar() {
   const [events, setEvents] = useState<DisplayEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [adventSeason, setAdventSeason] = useState(() => isAdventSeason());
+  const [liturgicalTheme, setLiturgicalTheme] = useState<LiturgicalTheme | null>(() =>
+    getLiturgicalTheme(),
+  );
 
   const [{ start: rangeStart, end: rangeEnd }] = useState(() => {
     const start = new Date();
@@ -103,23 +111,28 @@ export default function LiturgicalCalendar() {
   }, []);
 
   useEffect(() => {
-    const updateAdventSeason = () => {
-      setAdventSeason(isAdventSeason());
+    const updateLiturgicalTheme = () => {
+      setLiturgicalTheme(getLiturgicalTheme());
     };
 
-    updateAdventSeason();
-    const intervalId = window.setInterval(updateAdventSeason, 30_000);
+    updateLiturgicalTheme();
+    const intervalId = window.setInterval(updateLiturgicalTheme, 30_000);
     return () => {
       window.clearInterval(intervalId);
     };
   }, []);
 
   useEffect(() => {
-    document.documentElement.classList.toggle("liturgical-advent", adventSeason);
+    const root = document.documentElement;
+    for (const [theme, className] of Object.entries(THEME_CLASSES)) {
+      root.classList.toggle(className, liturgicalTheme === theme);
+    }
     return () => {
-      document.documentElement.classList.remove("liturgical-advent");
+      for (const className of Object.values(THEME_CLASSES)) {
+        root.classList.remove(className);
+      }
     };
-  }, [adventSeason]);
+  }, [liturgicalTheme]);
 
   const formatDate = (date: Date) => {
     return date.toLocaleDateString(undefined, {
