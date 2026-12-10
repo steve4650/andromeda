@@ -13,8 +13,38 @@
   --button-text: #ccccd0;
 }
 
+:root.liturgical-pink {
+  --bg-color: #ffb6c1;
+  --root-bg: var(--bg-color);
+  --text-color: #27272a;
+  --heading-color: #09090b;
+  --link-color: #000000;
+  --link-hover: #404040;
+  --border-color: #e8899a;
+  --code-bg: #ffd1d9;
+  --button-bg: #ffd1d9;
+  --button-hover-bg: #ffa0b0;
+  --button-border: #db7093;
+  --button-text: #27272a;
+}
+
+:root.liturgical-gold {
+  --bg-color: #ffd700;
+  --root-bg: var(--bg-color);
+  --text-color: #27272a;
+  --heading-color: #09090b;
+  --link-color: #000000;
+  --link-hover: #404040;
+  --border-color: #ca8a04;
+  --code-bg: #ffe44d;
+  --button-bg: #ffe44d;
+  --button-hover-bg: #f0c400;
+  --button-border: #b8860b;
+  --button-text: #27272a;
+}
+
 @media (prefers-color-scheme: dark) {
-  .liturgical-cal-root {
+  :root:not(.liturgical-pink):not(.liturgical-gold) .liturgical-cal-root {
     --text-color: #ccccd0;
     --heading-color: #ccccd0;
     --link-color: #ccccd0;
