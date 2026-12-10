@@ -295,6 +295,12 @@ def dev() -> None:
     sh("uv", "run", "python3", "-m", "http.server", "-d", str(ROOT / "davisgroup.uk" / "dist"), "50000")
 
 
+def test() -> None:
+    """run unit tests"""
+    log.info("task: test")
+    sh("bun", "run", "--cwd", str(ROOT / "davisgroup.uk"), "test")
+
+
 def fmt() -> None:
     """format and lint this repo"""
     log.info("task: fmt")
@@ -333,6 +339,7 @@ tasks = {
     "lint_liturgical": lint_liturgical,
     "lint_secrets": lint_secrets,
     "lint": lint,
+    "test": test,
 }
 
 

@@ -111,12 +111,9 @@ export default function LiturgicalCalendar() {
   }, []);
 
   useEffect(() => {
-    const updateLiturgicalTheme = () => {
+    const intervalId = window.setInterval(() => {
       setLiturgicalTheme(getLiturgicalTheme());
-    };
-
-    updateLiturgicalTheme();
-    const intervalId = window.setInterval(updateLiturgicalTheme, 30_000);
+    }, 30_000);
     return () => {
       window.clearInterval(intervalId);
     };
