@@ -20,6 +20,9 @@ jobs:
       - name: lint code and data
         run: |
           uv run make.py lint
+      - name: run unit tests
+        run: |
+          uv run make.py test
       - name: run frontend build
         run: |
           uv run make.py build

@@ -24,23 +24,16 @@ function addDays(
   };
 }
 
+function toMonthDayCode(month: number, day: number): number {
+  return month * 100 + day;
+}
+
 /** Return the month (1-12) and day (1-31) of the First Sunday of Advent for a year. */
 export function getFirstSundayOfAdvent(year: number): { month: number; day: number } {
   const dec25 = new Date(Date.UTC(year, 11, 25));
   const dec25DayOfWeek = dec25.getUTCDay();
   const daysToFourthSunday = dec25DayOfWeek === 0 ? 7 : dec25DayOfWeek;
-  const firstSundayUtc = new Date(Date.UTC(year, 11, 25 - daysToFourthSunday - 21));
-
-  return {
-    month: firstSundayUtc.getUTCMonth() + 1,
-    day: firstSundayUtc.getUTCDate(),
-  };
-}
-
-/** Return the month (1-12) and day (1-31) of the Third Sunday of Advent for a year. */
-export function getThirdSundayOfAdvent(year: number): { month: number; day: number } {
-  const firstSunday = getFirstSundayOfAdvent(year);
-  return addDays(year, firstSunday.month, firstSunday.day, 14);
+  return addDays(year, 12, 25, -(daysToFourthSunday + 21));
 }
 
 function getEasternDateParts(date: Date): {
@@ -86,36 +79,27 @@ export function getLiturgicalTheme(now: Date = new Date()): LiturgicalTheme | nu
   }
 
   const { year, month, day, hour } = getEasternDateParts(now);
-  const currentCode = month * 100 + day;
+  const currentCode = toMonthDayCode(month, day);
 
-  if ((currentCode === 1224 && hour >= 16) || currentCode === 1225) {
+  if (currentCode === 1225 || (currentCode === 1224 && hour >= 16)) {
     return "gold";
   }
 
   const firstSunday = getFirstSundayOfAdvent(year);
-  const startCode = firstSunday.month * 100 + firstSunday.day;
+  const startCode = toMonthDayCode(firstSunday.month, firstSunday.day);
 
-  if (currentCode < startCode || currentCode > 1224 || (currentCode === 1224 && hour >= 16)) {
+  if (currentCode < startCode || currentCode > 1224) {
     return null;
   }
 
-  const thirdSunday = getThirdSundayOfAdvent(year);
-  const saturdayBeforeThird = addDays(year, thirdSunday.month, thirdSunday.day, -1);
-  const satCode = saturdayBeforeThird.month * 100 + saturdayBeforeThird.day;
-  const sunCode = thirdSunday.month * 100 + thirdSunday.day;
+  const gaudeteSaturday = addDays(year, firstSunday.month, firstSunday.day, 13);
+  const gaudeteSunday = addDays(year, firstSunday.month, firstSunday.day, 14);
+  const satCode = toMonthDayCode(gaudeteSaturday.month, gaudeteSaturday.day);
+  const sunCode = toMonthDayCode(gaudeteSunday.month, gaudeteSunday.day);
 
   if ((currentCode === satCode && hour >= 16) || currentCode === sunCode) {
     return "pink";
   }
 
   return "purple";
-}
-
-/**
- * Return true if `now` is between the First Sunday of Advent (inclusive, 00:00 ET)
- * and 4:00 PM Eastern Time on December 24 (exclusive).
- */
-export function isAdventSeason(now: Date = new Date()): boolean {
-  const theme = getLiturgicalTheme(now);
-  return theme === "purple" || theme === "pink";
 }

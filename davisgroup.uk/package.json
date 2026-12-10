@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsrs -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "bun test"
   },
   "dependencies": {
     "ical": "^0.8.0",
