@@ -1,3 +1,18 @@
+:root.liturgical-green {
+  --bg-color: hsl(147, 50%, 47%);
+  --root-bg: var(--bg-color);
+  --text-color: #18181b;
+  --heading-color: #09090b;
+  --link-color: #000000;
+  --link-hover: #27272a;
+  --border-color: hsl(147, 45%, 36%);
+  --code-bg: hsl(147, 45%, 56%);
+  --button-bg: hsl(147, 45%, 56%);
+  --button-hover-bg: hsl(147, 45%, 42%);
+  --button-border: hsl(147, 50%, 30%);
+  --button-text: #18181b;
+}
+
 :root.liturgical-advent {
   --bg-color: #3b0764;
   --root-bg: var(--bg-color);
@@ -43,7 +58,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not(.liturgical-pink):not(.liturgical-gold) .liturgical-cal-root {
+  :root:not(.liturgical-pink):not(.liturgical-gold):not(.liturgical-green) .liturgical-cal-root {
     --text-color: #ccccd0;
     --heading-color: #ccccd0;
     --link-color: #ccccd0;
