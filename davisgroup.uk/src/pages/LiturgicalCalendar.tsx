@@ -3,13 +3,26 @@ import { Link } from "react-router-dom";
 import * as ical from "ical";
 import type { CalendarComponent } from "ical";
 import "../styles/LiturgicalCalendar.css";
-import { getLiturgicalTheme, type LiturgicalTheme } from "../utils/advent";
+import {
+  getLiturgicalTheme,
+  getLiturgicalThemeStyles,
+  type LiturgicalEvent,
+} from "../utils/advent";
 
-const THEME_CLASSES: Record<LiturgicalTheme, string> = {
-  purple: "liturgical-advent",
-  pink: "liturgical-pink",
-  gold: "liturgical-gold",
-};
+const THEME_CSS_PROPERTIES: Array<[string, keyof ReturnType<typeof getLiturgicalThemeStyles>]> = [
+  ["--bg-color", "bgColor"],
+  ["--root-bg", "bgColor"],
+  ["--text-color", "textColor"],
+  ["--heading-color", "headingColor"],
+  ["--link-color", "linkColor"],
+  ["--link-hover", "linkHover"],
+  ["--border-color", "borderColor"],
+  ["--code-bg", "codeBg"],
+  ["--button-bg", "buttonBg"],
+  ["--button-hover-bg", "buttonHoverBg"],
+  ["--button-border", "buttonBorder"],
+  ["--button-text", "buttonText"],
+];
 
 interface DisplayEvent {
   uid: string;
@@ -20,11 +33,11 @@ interface DisplayEvent {
 export default function LiturgicalCalendar() {
   const [copyStatus, setCopyStatus] = useState("Copy link");
   const [events, setEvents] = useState<DisplayEvent[]>([]);
+  const [allEvents, setAllEvents] = useState<LiturgicalEvent[] | undefined>(undefined);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [liturgicalTheme, setLiturgicalTheme] = useState<LiturgicalTheme | null>(() =>
-    getLiturgicalTheme(),
-  );
+  const [now, setNow] = useState<Date>(() => new Date());
+  const liturgicalTheme = getLiturgicalTheme(now, allEvents);
 
   const [{ start: rangeStart, end: rangeEnd }] = useState(() => {
     const start = new Date();
@@ -80,24 +93,28 @@ export default function LiturgicalCalendar() {
 
         const parsedData = ical.parseICS(icsText);
 
+        const parsedEvents: LiturgicalEvent[] = [];
         const filteredEvents: DisplayEvent[] = [];
 
         for (const key of Object.keys(parsedData)) {
           const item = parsedData[key] as CalendarComponent;
           if (item && item.type === "VEVENT" && item.start) {
             const eventDate = item.start instanceof Date ? item.start : new Date(item.start);
+            const title = item.summary ?? "Liturgical Event";
+            parsedEvents.push({ title, date: eventDate });
 
             if (eventDate >= rangeStart && eventDate <= rangeEnd) {
               filteredEvents.push({
                 uid: item.uid ?? key,
                 date: eventDate,
-                title: item.summary ?? "Liturgical Event",
+                title,
               });
             }
           }
         }
 
         filteredEvents.sort((a, b) => a.date.getTime() - b.date.getTime());
+        setAllEvents(parsedEvents);
         setEvents(filteredEvents);
       } catch (err) {
         console.error("Error loading liturgical calendar:", err);
@@ -112,7 +129,7 @@ export default function LiturgicalCalendar() {
 
   useEffect(() => {
     const intervalId = window.setInterval(() => {
-      setLiturgicalTheme(getLiturgicalTheme());
+      setNow(new Date());
     }, 30_000);
     return () => {
       window.clearInterval(intervalId);
@@ -121,12 +138,15 @@ export default function LiturgicalCalendar() {
 
   useEffect(() => {
     const root = document.documentElement;
-    for (const [theme, className] of Object.entries(THEME_CLASSES)) {
-      root.classList.toggle(className, liturgicalTheme === theme);
+    const styles = getLiturgicalThemeStyles(liturgicalTheme);
+    root.classList.add(styles.className);
+    for (const [cssVar, styleKey] of THEME_CSS_PROPERTIES) {
+      root.style.setProperty(cssVar, styles[styleKey]);
     }
     return () => {
-      for (const className of Object.values(THEME_CLASSES)) {
-        root.classList.remove(className);
+      root.classList.remove(styles.className);
+      for (const [cssVar] of THEME_CSS_PROPERTIES) {
+        root.style.removeProperty(cssVar);
       }
     };
   }, [liturgicalTheme]);

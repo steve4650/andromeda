@@ -1,0 +1,92 @@
+{
+  "defaultTheme": "green",
+  "themes": {
+    "green": {
+      "className": "liturgical-green",
+      "bgColor": "hsl(147, 50%, 47%)",
+      "textColor": "#18181b",
+      "headingColor": "#09090b",
+      "linkColor": "#000000",
+      "linkHover": "#27272a",
+      "borderColor": "hsl(147, 45%, 36%)",
+      "codeBg": "hsl(147, 45%, 56%)",
+      "buttonBg": "hsl(147, 45%, 56%)",
+      "buttonHoverBg": "hsl(147, 45%, 42%)",
+      "buttonBorder": "hsl(147, 50%, 30%)",
+      "buttonText": "#18181b"
+    },
+    "purple": {
+      "className": "liturgical-advent",
+      "bgColor": "#3b0764",
+      "textColor": "#ccccd0",
+      "headingColor": "#ccccd0",
+      "linkColor": "#ccccd0",
+      "linkHover": "#a1a1aa",
+      "borderColor": "#6b21a8",
+      "codeBg": "#581c87",
+      "buttonBg": "#581c87",
+      "buttonHoverBg": "#6b21a8",
+      "buttonBorder": "#7e22ce",
+      "buttonText": "#ccccd0"
+    },
+    "pink": {
+      "className": "liturgical-pink",
+      "bgColor": "#ffb6c1",
+      "textColor": "#27272a",
+      "headingColor": "#09090b",
+      "linkColor": "#000000",
+      "linkHover": "#404040",
+      "borderColor": "#e8899a",
+      "codeBg": "#ffd1d9",
+      "buttonBg": "#ffd1d9",
+      "buttonHoverBg": "#ffa0b0",
+      "buttonBorder": "#db7093",
+      "buttonText": "#27272a"
+    },
+    "gold": {
+      "className": "liturgical-gold",
+      "bgColor": "#ffd700",
+      "textColor": "#27272a",
+      "headingColor": "#09090b",
+      "linkColor": "#000000",
+      "linkHover": "#404040",
+      "borderColor": "#ca8a04",
+      "codeBg": "#ffe44d",
+      "buttonBg": "#ffe44d",
+      "buttonHoverBg": "#f0c400",
+      "buttonBorder": "#b8860b",
+      "buttonText": "#27272a"
+    }
+  },
+  "rules": [
+    {
+      "name": "Gaudete Sunday",
+      "theme": "pink",
+      "eventPattern": "^Third Sunday of Advent\\b",
+      "startDayOffset": -1,
+      "startHourEt": 16,
+      "endDayOffset": 0,
+      "endHourEt": 24
+    },
+    {
+      "name": "Christmas Season",
+      "theme": "gold",
+      "startEventPattern": "^The Nativity of the Lord \\(Christmas\\)",
+      "startDayOffset": -1,
+      "startHourEt": 16,
+      "endEventPattern": "^The Baptism of the Lord\\b",
+      "endDayOffset": 0,
+      "endHourEt": 24
+    },
+    {
+      "name": "Advent",
+      "theme": "purple",
+      "startEventPattern": "^First Sunday of Advent\\b",
+      "startDayOffset": 0,
+      "startHourEt": 0,
+      "endEventPattern": "^The Nativity of the Lord \\(Christmas\\)",
+      "endDayOffset": -1,
+      "endHourEt": 16
+    }
+  ]
+}
