@@ -299,6 +299,20 @@ def test() -> None:
     """run unit tests"""
     log.info("task: test")
     sh("bun", "run", "--cwd", str(ROOT / "davisgroup.uk"), "test")
+    sh(
+        "uv",
+        "run",
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        str(ROOT / "davisgroup.uk" / "liturgical_calendar"),
+        "-t",
+        str(ROOT / "davisgroup.uk" / "liturgical_calendar"),
+        "-p",
+        "test_*.py",
+    )
 
 
 def fmt() -> None:
