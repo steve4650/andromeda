@@ -71,7 +71,7 @@
     {
       "name": "Christmas Season",
       "theme": "gold",
-      "startEventPattern": "^The Nativity of the Lord \\(Christmas\\)",
+      "startEventPattern": "^The Nativity of the Lord\\b",
       "startDayOffset": -1,
       "startHourEt": 16,
       "endEventPattern": "^The Baptism of the Lord\\b",
@@ -84,7 +84,7 @@
       "startEventPattern": "^First Sunday of Advent\\b",
       "startDayOffset": 0,
       "startHourEt": 0,
-      "endEventPattern": "^The Nativity of the Lord \\(Christmas\\)",
+      "endEventPattern": "^The Nativity of the Lord\\b",
       "endDayOffset": -1,
       "endHourEt": 16
     }
