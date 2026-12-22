@@ -13,6 +13,7 @@ from icalendar import Calendar, Event
 CSV_FILENAME = "liturgy.csv"
 OUTPUT_FILENAME = "../dist/liturgy.ics"
 QUALIFIER_FIELDS = ["Solemnity", "Holyday of Obligation", "Feast"]
+RETENTION_DAYS = 60
 
 
 def parse_bool(value: str) -> bool:
@@ -35,7 +36,11 @@ def read_events(csv_path: pathlib.Path) -> list[dict[str, str]]:
     return rows
 
 
-def build_ical(events: list[dict[str, str]], now: datetime.datetime) -> str:
+def build_ical(
+    events: list[dict[str, str]],
+    now: datetime.datetime,
+    retention_days: int | None = RETENTION_DAYS,
+) -> str:
     calendar = Calendar()
     calendar.add("prodid", "-//davisgroup.uk//Liturgy Calendar//EN")
     calendar.add("version", "2.0")
@@ -43,11 +48,17 @@ def build_ical(events: list[dict[str, str]], now: datetime.datetime) -> str:
     calendar.add("method", "PUBLISH")
     calendar.add("x-wr-calname", "USCCB Liturgical Calendar")
 
+    now_utc = now.astimezone(datetime.UTC) if now.tzinfo else now.replace(tzinfo=datetime.UTC)
+    cutoff_date = now_utc.date() - datetime.timedelta(days=retention_days) if retention_days is not None else None
+
     for row in events:
         try:
             event_date = datetime.date.fromisoformat(row["Date"].strip())
         except ValueError as exc:
             raise ValueError(f"Invalid date in CSV: {row['Date']!r}") from exc
+
+        if cutoff_date is not None and event_date < cutoff_date:
+            continue
 
         description = row["Description"].strip() + (" (Holyday of Obligation)" if parse_bool(row["Holyday of Obligation"]) else "")
         summary = description
