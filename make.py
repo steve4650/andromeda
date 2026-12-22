@@ -10,9 +10,11 @@ Run with no arguments to see available tasks.
 from __future__ import annotations
 
 import csv
+import datetime
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
 from pathlib import Path, PurePath
@@ -242,10 +244,25 @@ def build_liturgical() -> None:
     sh("uv", "run", "davisgroup.uk/liturgical_calendar/generate_ical.py")
 
 
+def _first_sunday_of_advent(year: int) -> datetime.date:
+    christmas = datetime.date(year, 12, 25)
+    days_back = ((christmas.weekday() + 1) % 7) or 7
+    return christmas - datetime.timedelta(days=days_back + 21)
+
+
 def lint_liturgical() -> None:
     """makes sure the liturgical_calendar/liturgy.csv file is valid CSV"""
     log.info("task: lint_csv")
     csv_file = ROOT / "davisgroup.uk" / "liturgical_calendar" / "liturgy.csv"
+    required_patterns = (
+        ("First Sunday of Advent", re.compile(r"^First Sunday of Advent\b")),
+        ("Third Sunday of Advent", re.compile(r"^Third Sunday of Advent\b")),
+        ("The Nativity of the Lord", re.compile(r"^The Nativity of the Lord\b")),
+    )
+    events_by_year: dict[int, list[str]] = {}
+    min_date: datetime.date | None = None
+    max_date: datetime.date | None = None
+
     try:
         with open(csv_file, newline="", encoding="utf-8") as f:
             reader = csv.reader(f, strict=True)
@@ -260,14 +277,42 @@ def lint_liturgical() -> None:
                     sys.exit(1)
                 # check dates are in increasing order
                 if row[0] != "Date":
-                    if prev_date > row[0]:
-                        log.error(f"these dates are out of order: {prev_date}, {row[0]}")
+                    date_str = row[0].strip()
+                    try:
+                        event_date = datetime.date.fromisoformat(date_str)
+                    except ValueError as e:
+                        log.error(f"✗ {csv_file} invalid date on row {row_num}: {row[0]!r} ({e})")
                         sys.exit(1)
-                    prev_date = row[0]
-        log.info(f"✓ {csv_file} is valid")
+                    if prev_date > date_str:
+                        log.error(f"these dates are out of order: {prev_date}, {date_str}")
+                        sys.exit(1)
+                    prev_date = date_str
+                    if min_date is None or event_date < min_date:
+                        min_date = event_date
+                    if max_date is None or event_date > max_date:
+                        max_date = event_date
+                    events_by_year.setdefault(event_date.year, []).append(row[1].strip())
     except csv.Error as e:
         log.error(f"✗ {csv_file} CSV error: {e}", file=sys.stderr)
         sys.exit(1)
+
+    if min_date is None or max_date is None:
+        log.error(f"✗ {csv_file} has no event rows")
+        sys.exit(1)
+
+    for year in range(min_date.year, max_date.year + 1):
+        first_advent = _first_sunday_of_advent(year)
+        christmas = datetime.date(year, 12, 25)
+        if not (min_date <= first_advent and christmas <= max_date):
+            continue
+        descriptions = events_by_year.get(year, [])
+        for label, pattern in required_patterns:
+            matches = sum(1 for desc in descriptions if pattern.search(desc))
+            if matches != 1:
+                log.error(f"✗ {csv_file} expected 1 '{label}' event in {year}, found {matches}")
+                sys.exit(1)
+
+    log.info(f"✓ {csv_file} is valid")
 
 
 def commit_hash() -> None:
